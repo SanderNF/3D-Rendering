@@ -4,8 +4,10 @@ let ctx = c.getContext("2d");
 const Cubes = [[[0, 0], [0, 0]], [[0, 0], [0, 0]]]
 let CamPos = {x:-10, y:3, z:-0}
 let CamRad = {x:0, y:0}
-let {w, a, s, d} = {w:0,a:0,s:0,d:0}
+let {w, a, s, d, left, up, right, down} = {w:0,a:0,s:0,d:0,left:0,up:0,right:0,down:0}
 let MovementSpeed = 2
+let TurnSpeed = 1
+let Move = {}
 
 function CheckNeighbors(X,Y,Z) {
     let data = {}
@@ -70,13 +72,29 @@ console.log(Cubes)
 console.log('initiation complete')
 function GameTick() {
     DrawCubes(Cubes, CamPos, CamRad, ctx, {X:1920, Y:1080})
-    CamPos.x += (w+s)/100
-    CamPos.y += (a+d)/100
+    Move = {
+      X:(Math.cos(CamRad.x)*(w+s)+Math.sin(CamRad.x)*(a+d)),
+      Y:(-Math.sin(CamRad.x)*(w+s)+Math.cos(CamRad.x)*(a+d))
+    }
+    CamPos.x += Move.X/100
+    CamPos.y += Move.Y/100
+    CamRad.x = (CamRad.x+(left+right)/100)%(Math.PI*2)
+    CamRad.y = (CamRad.y+(up+down)/100)%(Math.PI*2)
     //console.log(w,a,s,d)
 }
 
+
+
+
+
+
+
+
+
+
 document.addEventListener("keydown", (event) => {
   const keyName = event.key;
+  //console.log(keyName)
 
   if (keyName === "w") {
     w = MovementSpeed
@@ -92,6 +110,23 @@ document.addEventListener("keydown", (event) => {
   }
   if (keyName === "d") {
     d = MovementSpeed
+    return;
+  }
+
+  if (keyName === "ArrowLeft") {
+    left = TurnSpeed
+    return;
+  }
+  if (keyName === "ArrowUp") {
+    up = TurnSpeed
+    return;
+  }
+  if (keyName === "ArrowRight") {
+    right = -TurnSpeed
+    return;
+  }
+  if (keyName === "ArrowDown") {
+    down = -TurnSpeed
     return;
   }
 });
@@ -115,6 +150,23 @@ document.addEventListener("keyup", (event) => {
   }
   if (keyName === "d") {
     d = 0
+    return;
+  }
+  
+  if (keyName === "ArrowLeft") {
+    left = 0
+    return;
+  }
+  if (keyName === "ArrowUp") {
+    up = 0
+    return;
+  }
+  if (keyName === "ArrowRight") {
+    right = 0
+    return;
+  }
+  if (keyName === "ArrowDown") {
+    down = 0
     return;
   }
 });

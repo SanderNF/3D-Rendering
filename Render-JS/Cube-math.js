@@ -33,9 +33,9 @@ function ToLat(X,Y,Z) {
     return Math.atan2(Z,Math.sqrt(X**2 + Y**2))
 }
 
-function ToScreenCords(X,Y,Z,fov,ress) {
-    const lon = ToLon(X,Y)
-    const lat = ToLat(X,Y,Z)
+function ToScreenCords(X,Y,Z,fov,ress,CamRad) {
+    const lon = (ToLon(X,Y)+CamRad.x)
+    const lat = (ToLat(X,Y,Z)+CamRad.y)
     return {X:(((lon*(180/Math.PI)-0)/fov)*ress.X)+(ress.X/2), Y:(((lat*(180/Math.PI)-0)/fov)*ress.X)+(ress.Y/2)}
 }
 
@@ -59,10 +59,10 @@ function CubeLines(Cords, Canvas, CamPos, CamRad, fov, ress, CubeInfo, SubDivide
         Z:(Cords.a[0].Z+Cords.a[2].Z+Cords.b[1].Z+Cords.b[3].Z)/4
     }
     //console.log(AvgCords)
-    Canvas.beginPath();
-    const Center = ToScreenCords(AvgCords.X,AvgCords.Y,AvgCords.Z, fov, ress)
-    Canvas.arc(Center.X, Center.Y, 2, 0, 2 * Math.PI);
-    Canvas.fill();
+    //Canvas.beginPath();
+    //const Center = ToScreenCords(AvgCords.X,AvgCords.Y,AvgCords.Z, fov, ress,CamRad)
+    //Canvas.arc(Center.X, Center.Y, 2, 0, 2 * Math.PI);
+    //Canvas.fill();
     
     Canvas.beginPath()
     Canvas.strokeStyle = CubeInfo.Color
@@ -84,29 +84,29 @@ function CubeLines(Cords, Canvas, CamPos, CamRad, fov, ress, CubeInfo, SubDivide
         //console.log(AvgCords, FaceAvg, CamPos)
         const FacingTemp =((Math.atan2(-FaceAvg.Y + AvgCords.Y, -FaceAvg.X+AvgCords.X) -  Math.atan2(-FaceAvg.Y, -FaceAvg.X))*(180/Math.PI)+450)%360
         const FacingCam = FacingTemp > 180
-        console.log(FacingCam, FacingTemp)
+        //console.log(FacingCam, FacingTemp)
         if (Faces[i] & FacingCam){
             //console.log((i+1)%4)
-            const temp = ToScreenCords(points[1].X,points[1].Y,points[1].Z,fov,ress)
+            const temp = ToScreenCords(points[1].X,points[1].Y,points[1].Z,fov,ress,CamRad)
             Canvas.moveTo(temp.X, temp.Y);
             
             for (let i = 0; i < SubDivide; i++) {
                 const ii = i/(SubDivide-1)
                 const SubDivition = ThreeDLerp(points[0],points[1],points[2],points[3],ii,0)
                     const {X,Y,Z} = SubDivition
-                    const SceenCords = ToScreenCords(X,Y,Z,fov,ress)
+                    const SceenCords = ToScreenCords(X,Y,Z,fov,ress,CamRad)
                     Canvas.moveTo(SceenCords.X, SceenCords.Y);
                 for (let j = 0; j < SubDivide; j++) {
                     let jj = j/(SubDivide-1)
                     let SubDivition = ThreeDLerp(points[0],points[1],points[2],points[3],ii,jj)
                     let {X,Y,Z} = SubDivition
-                    let SceenCords = ToScreenCords(X,Y,Z,fov,ress)
+                    let SceenCords = ToScreenCords(X,Y,Z,fov,ress,CamRad)
                     Canvas.lineTo(SceenCords.X, SceenCords.Y);
                     if ( i >0){
                         let iii = (i-1)/(SubDivide-1)
                         SubDivition = ThreeDLerp(points[0],points[1],points[2],points[3],iii,jj)
                         let {X,Y,Z} = SubDivition
-                        let SceenCordsTwo = ToScreenCords(X,Y,Z,fov,ress)
+                        let SceenCordsTwo = ToScreenCords(X,Y,Z,fov,ress,CamRad)
                         Canvas.lineTo(SceenCordsTwo.X, SceenCordsTwo.Y);
                         //lerp(lerp(points[1].X,points[3].X, ii), lerp(points[0].X,points[2].X, ii), jj)
                     }
