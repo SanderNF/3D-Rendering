@@ -34,7 +34,7 @@ function ToLat(X,Y,Z) {
 }
 
 function ToScreenCords(X,Y,Z,fov,ress,CamRad) {
-    const lon = (ToLon(X,Y)+CamRad.x)
+    const lon = (ToLon(X,Y)+CamRad.x)*Math.cos(ToLat(X,Y,Z))
     const lat = (ToLat(X,Y,Z)+CamRad.y)
     return {X:(((lon*(180/Math.PI)-0)/fov)*ress.X)+(ress.X/2), Y:(((lat*(180/Math.PI)-0)/fov)*ress.X)+(ress.Y/2)}
 }
